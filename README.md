@@ -1,11 +1,13 @@
 # The Shell — Companion App Template
 
-> **Giving this to your AI assistant? Have them read `START-HERE-FOR-AI-ASSISTANT.md` first.**
-> It explains the intended end goal (two switchable companions in this one app) and maps exactly where the companion wiring lives in the code.
+> **Start with `SETUP-GUIDE.md`** — it's written for you, the human. It walks
+> through the whole build (including the end goal: two switchable companions
+> in this one app), with ready-made things to say to your AI assistant at
+> each stage and a map of where the companion wiring lives in the code.
 
 This template is **The Shell**: a blank, ready-to-personalize AI companion app. It ships with **no name, no personality, and no accounts or keys of anyone else's** — just the working shell. You supply your own API key, give your companion a name and a personality, and it is yours.
 
-Built as a **single-companion shell**. It can be extended to host **two switchable companions** in the same app (separate chats and memories for each) — see `START-HERE-FOR-AI-ASSISTANT.md` for the wiring map your assistant can follow.
+Built as a **single-companion shell**. It can be extended to host **two switchable companions** in the same app (separate chats and memories for each) — see `SETUP-GUIDE.md` for the wiring map.
 
 ---
 
