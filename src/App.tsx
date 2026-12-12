@@ -72,6 +72,7 @@ import {
   VideoRoadmapModal,
 } from './components/Modals';
 import { PluginsModal } from './components/PluginsModal';
+import { SetupWizard } from './components/SetupWizard';
 import { VitalsHud } from './components/VitalsHud';
 import { CompanionSystemMonitor } from './components/CompanionSystemMonitor';
 import { UserStatusBar } from './components/UserStatusBar';
@@ -126,7 +127,7 @@ import {
   orderBy,
   query,
 } from 'firebase/firestore';
-import { auth, db } from './lib/firebase';
+import { auth, db, isFirebaseConfigured } from './lib/firebase';
 import {
   archiveCloudConversation,
   deleteAllCloudMessages,
@@ -171,6 +172,9 @@ import {
 } from './lib/storagePersistence';
 
 const LOCAL_STORAGE_KEY = 'companion_local_ecosystem_v1';
+// Set once the first-run setup wizard has been finished or skipped (or
+// silently set for pre-wizard installs that are already personalized).
+const FIRST_RUN_DONE_KEY = 'shell_first_run_done_v1';
 const MODEL_PREF_STORAGE_KEY = 'companion_model_pref_v1';
 const UI_PREF_STORAGE_KEY = 'companion_ui_prefs_v1';
 // Creative Room thread lives under its OWN key, deliberately outside the big
@@ -809,6 +813,9 @@ export default function App() {
   const [accessPasswordInput, setAccessPasswordInput] = useState('');
   const [accessError, setAccessError] = useState<string | null>(null);
   const [accessBusy, setAccessBusy] = useState(false);
+  const [showSetupWizard, setShowSetupWizard] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false);
+  const firstRunCheckedRef = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -878,7 +885,12 @@ export default function App() {
   // server. The real profile stays saved underneath and comes right back the
   // moment the owner signs in (Firebase keeps them signed in on their own devices).
   const isSignedInUser = Boolean(currentUser && !currentUser.isAnonymous);
-  const displayProfile: UserProfile = isSignedInUser
+  // Local-only mode (no Firebase project configured) has no sign-in at
+  // all, so personalization must apply directly — otherwise the easy
+  // install path would save a name/personality that chat never sees.
+  // With cloud sync configured, the signed-out mask stays as before.
+  const personalizationVisible = isSignedInUser || !isFirebaseConfigured;
+  const displayProfile: UserProfile = personalizationVisible
     ? profile
     : {
         ...profile,
@@ -897,6 +909,46 @@ export default function App() {
   useEffect(() => {
     profileRef.current = profile;
   }, [profile]);
+
+  // First-run wizard decision, made once: only a factory-blank install
+  // (default names, no personality, no real messages/memories/journal)
+  // that has never finished/skipped the wizard gets shown it. Anyone
+  // upgrading an already-personalized house is silently marked done —
+  // no ambush. With cloud sync configured we wait for auth + first sync
+  // so a personalized cloud profile is seen before deciding; signed-out
+  // visitors never trigger it (personalizationVisible gates that).
+  useEffect(() => {
+    if (firstRunCheckedRef.current) return;
+    if (accessState !== 'open' || !personalizationVisible) return;
+    if (isFirebaseConfigured && !authChecked) return;
+    firstRunCheckedRef.current = true;
+    try {
+      if (localStorage.getItem(FIRST_RUN_DONE_KEY)) return;
+    } catch {
+      return;
+    }
+    const p = profileRef.current;
+    const blankName = (v?: string) => !v || !v.trim();
+    const isFactoryBlank =
+      (blankName(p.callsign) || p.callsign.trim() === 'Friend') &&
+      (blankName(p.companionName) || p.companionName?.trim() === 'Companion') &&
+      blankName(p.companionPersonality) &&
+      blankName(p.companionGreeting) &&
+      Object.values(guestMessagesMapRef.current).every((msgs) => msgs.length === 0) &&
+      creativeMessagesRef.current.length === 0 &&
+      gamesMessagesRef.current.length === 0 &&
+      memoriesRef.current.every((m) => m.id === 'mem_boot_1') &&
+      journalEntriesRef.current.every((j) => j.id === 'journal_boot_1');
+    if (isFactoryBlank) {
+      setShowSetupWizard(true);
+    } else {
+      try {
+        localStorage.setItem(FIRST_RUN_DONE_KEY, '1');
+      } catch {
+        // ignore storage quota
+      }
+    }
+  }, [accessState, authChecked, personalizationVisible]);
   useEffect(() => {
     conversationsRef.current = conversations;
   }, [conversations]);
@@ -1501,6 +1553,7 @@ export default function App() {
         currentUserRef.current = null;
         hasHydratedFromCloudRef.current = true;
         setIsCloudHydrating(false);
+        setAuthChecked(true);
         return;
       }
 
@@ -1510,6 +1563,7 @@ export default function App() {
         hasHydratedFromCloudRef.current = true;
         setIsCloudHydrating(false);
         setIsCloudSyncing(false);
+        setAuthChecked(true);
         return;
       }
 
@@ -1611,6 +1665,7 @@ export default function App() {
           setIsCloudSyncing(false);
           hasHydratedFromCloudRef.current = true;
           setIsCloudHydrating(false);
+          setAuthChecked(true);
         }
     });
 
@@ -5561,6 +5616,29 @@ export default function App() {
                   })}
                 </div>
               </div>
+
+              {/* Setup wizard — reopen the first-run walkthrough any time. */}
+              {personalizationVisible && (
+                <div className="rounded-2xl border border-[var(--border-panel)] bg-[var(--bg-raised)] p-3 sm:p-4 space-y-2.5 shrink-0">
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-[var(--accent)]" />
+                    <h3 className="font-display text-sm font-bold text-[var(--text-main)]">
+                      Setup wizard
+                    </h3>
+                  </div>
+                  <p className="text-[11px] leading-relaxed text-[var(--text-faint)]">
+                    The welcome walkthrough from your first visit — names, voice,
+                    theme, and the quick house check.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setShowSetupWizard(true)}
+                    className="rounded-xl border border-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--accent)] transition-colors hover:bg-white/5 cursor-pointer"
+                  >
+                    Open setup wizard
+                  </button>
+                </div>
+              )}
             </div>
           ) : (
             <div className="flex-1 min-h-[150px] flex flex-col gap-1.5 sm:gap-2 overflow-hidden">
@@ -6488,6 +6566,24 @@ export default function App() {
       </div>
 
       {/* Modals */}
+      {showSetupWizard && personalizationVisible && accessState === 'open' && (
+        <SetupWizard
+          profile={profile}
+          themes={THEME_SKINS}
+          currentTheme={theme}
+          onThemeChange={(themeId) => setTheme(themeId as ThemeId)}
+          cloudSyncConfigured={isFirebaseConfigured}
+          onSave={handleSaveProfile}
+          onDone={() => {
+            try {
+              localStorage.setItem(FIRST_RUN_DONE_KEY, '1');
+            } catch {
+              // ignore storage quota
+            }
+            setShowSetupWizard(false);
+          }}
+        />
+      )}
       {showPluginsModal && (
         <PluginsModal
           onAttachFile={(attachment) => {

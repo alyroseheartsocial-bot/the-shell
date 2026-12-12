@@ -14,6 +14,18 @@ import {
 } from 'firebase/auth';
 import firebaseConfig from '../../firebase-applet-config.json';
 
+// True only when the owner has put their own Firebase project in
+// firebase-applet-config.json. The template ships YOUR_... placeholders:
+// in that local-only mode there is no sign-in, so the app must treat the
+// person at the keyboard as the owner (personalization applies directly
+// instead of waiting for a sign-in that can never happen).
+export const isFirebaseConfigured = Boolean(
+  firebaseConfig.projectId &&
+    !String(firebaseConfig.projectId).startsWith('YOUR_') &&
+    firebaseConfig.apiKey &&
+    !String(firebaseConfig.apiKey).startsWith('YOUR_')
+);
+
 const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 
 // Initialize Firestore targeting the provisioned custom database ID.

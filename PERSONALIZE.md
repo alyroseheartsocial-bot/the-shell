@@ -1,11 +1,16 @@
 # Make It Yours — Personalization Checklist (The Shell)
 
-Work through these five spots and the blank shell becomes *your* companion.
-Nothing else in the codebase needs to change for a single companion.
+**Fastest start:** the welcome wizard on your first visit walks you
+through your name, their name/personality/greeting, voice and theme, then
+checks the house over in plain words. Reopen it any time from
+**System → Setup wizard**. Everything below is for refining afterwards —
+work through these five spots and the blank shell becomes *your*
+companion. Nothing else in the codebase needs to change for a single
+companion.
 
 ## 1. Personality, companion name, and greeting — in the app
 
-- Deploy the shell first (see `README.md`), sign in, and open **Profile → Your Companion**.
+- Deploy the shell first (see `README.md`) — the welcome wizard asks for these on your first visit. To change them later, open **Profile → Your Companion** (sign in first if you turned cloud sync on; local-only installs just work).
 - Set the **companion name**, **personality** (who they are, how they talk, what they enjoy, any background you want them to hold), and an optional **greeting** (shown on an empty chat instead of the default welcome line).
 - These are saved with your profile and apply on the next message — no code edit, agent, or redeploy needed. Leaving personality blank keeps the shell's generic default.
 - The `COMPANION_PERSONALITY` constant and `COMPANION_NAME` environment variable in `server.ts` are now only fallbacks for a fresh, unpersonalized shell.
@@ -19,7 +24,7 @@ Nothing else in the codebase needs to change for a single companion.
 ## 2. Names in the app profile
 
 - In the running app, open **Profile**: set **your callsign** (the name the companion calls you) and your bio/notes.
-- Profile changes apply after sign-in when cloud sync is on; signed-out visitors always see the generic blank defaults (including the generic companion).
+- Profile changes apply after sign-in when cloud sync is on; signed-out visitors always see the generic blank defaults (including the generic companion). In local-only mode (no Firebase) there is no sign-in and changes apply immediately.
 
 ## 3. Avatars — in the app
 

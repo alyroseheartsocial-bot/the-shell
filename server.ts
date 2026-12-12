@@ -23,6 +23,16 @@ import type {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+// The Shell template version (reported by /api/health; keep in step with
+// package.json when cutting a release).
+const SHELL_VERSION = '1.1.0';
+
+// Public address of this app, if anything ever needs to build a link back
+// to itself. Owners do NOT have to set APP_URL anymore: on Render the
+// platform injects RENDER_EXTERNAL_URL automatically, so the easy-install
+// deploy form stays at two boxes (key + password).
+const APP_URL = (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || '').trim();
+
 // ---------------------------------------------------------------------------
 // Private access gate (the "front-door lock" for Companion's engine room)
 // Plain version: if the owner sets APP_ACCESS_PASSWORD in the server settings,
@@ -1371,8 +1381,12 @@ async function startServer() {
     const oaCfg = getOpenAIConfig();
     res.json({
       ok: true,
+      version: SHELL_VERSION,
       hasKey: hasGeminiKey(),
+      // Front-door lock on or off (boolean only — never the password):
+      hasPassword: GATE_ENABLED,
       // Active TEXT brain (never includes any key value):
+      provider: getTextProvider(),
       textProvider: getTextProvider(),
       textModel: oa ? oaCfg.model || null : DEFAULT_TEXT_MODEL,
       hasTextKey: oa ? Boolean(oaCfg.apiKey) : hasGeminiKey(),
@@ -3287,7 +3301,7 @@ Return a JSON object with:
 
   const PORT = Number(process.env.PORT) || 3000;
   server.listen(PORT, '0.0.0.0', () => {
-    console.log(`Companion server online on http://0.0.0.0:${PORT}`);
+    console.log(`Companion server online on http://0.0.0.0:${PORT}${APP_URL ? ` (public: ${APP_URL})` : ''}`);
   });
 }
 

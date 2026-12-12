@@ -1,8 +1,11 @@
-# Render Blueprint for the Companion App (blank template).
-# How it works: Render reads this file, builds the app with npm, and runs
-# the server. Values marked "sync: false" are secrets — Render will ask
-# you to type the real values into its dashboard; they are NEVER stored
-# in this file or in the git repo.
+# Render Blueprint for The Shell (blank template).
+# Easy install: Render reads this file, builds the app, and asks you for
+# exactly TWO things — your free Gemini API key and a password you invent
+# for your app's front-door lock. Those values are typed into Render's
+# dashboard only; they are NEVER stored in this file or in the git repo.
+# Optional extras (a different AI provider, Cloudflare images, ...) are
+# deliberately NOT asked for here. If you want them later, add them by
+# hand in Render: your service -> Environment. See SETUP-GUIDE.md.
 services:
   - type: web
     name: companion-app
@@ -15,26 +18,10 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      # 1 of 2: your free Gemini API key (https://aistudio.google.com/apikey)
       - key: GEMINI_API_KEY
         sync: false
-      # OPTIONAL BYOAPI: set AI_PROVIDER to openai-compatible plus
-      # AI_API_KEY / AI_MODEL (and AI_BASE_URL if not OpenAI) to run the
-      # text brain on a non-Google provider. Leave unset for Gemini.
-      - key: AI_PROVIDER
-        sync: false
-      - key: AI_API_KEY
-        sync: false
-      - key: AI_BASE_URL
-        sync: false
-      - key: AI_MODEL
-        sync: false
+      # 2 of 2: a password you invent — it locks your app so only you can
+      # use it (and spend your free quota).
       - key: APP_ACCESS_PASSWORD
-        sync: false
-      - key: APP_URL
-        sync: false
-      - key: COMPANION_NAME
-        sync: false
-      - key: CLOUDFLARE_ACCOUNT_ID
-        sync: false
-      - key: CLOUDFLARE_API_TOKEN
         sync: false

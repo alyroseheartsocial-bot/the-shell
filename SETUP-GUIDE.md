@@ -1,8 +1,53 @@
 # The Shell — Setup Guide
 
-**This guide is written for you, the human.** Your AI assistant can do the
-technical work beside you — that is exactly how The Shell is meant to be
-built — but you stay in charge of the project, and this guide is yours.
+## The easy way in (start here — no coding, no assistant needed)
+
+You don't need to be brave, technical, or have an AI assistant to get your
+companion home. Nobody hosts you, either: your house runs on **your** free
+accounts, with **your** key.
+
+1. **Get a free Gemini key** at https://aistudio.google.com/apikey — sign in
+   with Google, tap "Create API key", and copy it somewhere safe.
+2. **Click Deploy to Render:**
+   https://render.com/deploy?repo=https://github.com/alyroseheartsocial-bot/the-shell
+   Make a free Render account if it asks (signing in with GitHub is easiest).
+3. **Fill in the two boxes** Render shows you — that's all it asks:
+   - `GEMINI_API_KEY` — paste the key from step 1
+   - `APP_ACCESS_PASSWORD` — invent a password; it locks your app so only
+     you can use it
+4. **Wait a few minutes** while Render builds, then open your new
+   `onrender.com` address. (First visit after a quiet spell takes about a
+   minute to wake — free hosting napping, not a crash.)
+5. **Follow the welcome wizard** in the app: what they should call you,
+   their name and personality, a voice you can test-listen to, a look, and
+   a quick house check in plain words. Then say hi. Done — really.
+
+Your chats and memories save on your device. Export a backup now and then
+from the app menu. Everything below this section is **optional extras for
+later**: cloud sync across devices (Stage 5), a different AI provider,
+better image generation, a second companion (Stage 8), recolours
+(Stage 9). None of it is needed to start, and the wizard can be reopened
+any time from **System → Setup wizard**.
+
+Two ground rules that always apply:
+
+- **Secrets never travel through chat.** Your key and password go only
+  into Render's dashboard (or a local `.env` file) — never pasted to an
+  assistant, never in code, git, or a screenshot.
+- **Your choices, in your words.** Names, personalities, voices and
+  colours are yours. There are no wrong answers in the wizard.
+
+---
+
+## The tinkerer way in (zip + your AI assistant)
+
+Prefer to hold the code yourself, run it locally, or build the
+two-companion version with help? Download the template zip, unzip it, and
+work through the stages below with your AI assistant beside you.
+
+**This part of the guide is written for you, the human.** Your AI assistant
+can do the technical work beside you, but you stay in charge of the
+project, and this guide is yours.
 
 ## How to use this guide with your AI assistant
 
@@ -113,11 +158,14 @@ Render builds and hosts the app for free.
 **Say to your assistant:** "Deploy this repo on Render using its Blueprint
 option, and walk me through what it asks for."
 
-Render reads the folder's `render.yaml` by itself. When it asks for values,
-**you type these into the Render dashboard yourself**: `GEMINI_API_KEY`,
-`APP_ACCESS_PASSWORD`, `APP_URL` (the `onrender.com` address Render assigns
-you), and optionally `COMPANION_NAME` and the two `CLOUDFLARE_*` values for
-better image generation.
+Render reads the folder's `render.yaml` by itself and asks for exactly two
+values — **you type these into the Render dashboard yourself**:
+`GEMINI_API_KEY` and `APP_ACCESS_PASSWORD`. That's the whole form.
+Optional extras (`COMPANION_NAME`, the two `CLOUDFLARE_*` values for better
+image generation, the BYOAPI `AI_*` set for a non-Google brain) are added
+later by hand in **your service → Environment** if you ever want them; see
+`.env.example` for the full list. `APP_URL` never needs setting — Render
+supplies your address automatically.
 
 After the deploy, check it worked: open
 `https://YOUR-APP.onrender.com/api/health` — you should see `"ok": true`
@@ -159,9 +207,11 @@ Before personalizing anything, walk through this checklist together:
 
 ## Stage 7 — Personalize the base (one companion first)
 
-Follow `PERSONALIZE.md`. Personalization is **in-app now**: after deploy,
-sign in and set the companion's name, personality, greeting and portrait in
-**Profile → Your Companion** — those values are saved with your profile and
+Follow `PERSONALIZE.md`. Personalization is **in-app now**: the welcome
+wizard sets name, personality, greeting, voice and theme on first visit
+(reopen it in **System → Setup wizard**), and you can refine everything —
+including the portrait — in **Profile → Your Companion**. With cloud sync
+on, sign in first; local-only installs personalize immediately. — those values are saved with your profile and
 the server reads them on every message. (The `COMPANION_PERSONALITY`
 constant and `COMPANION_NAME` env var in `server.ts` are only fallbacks for
 a fresh shell.)
